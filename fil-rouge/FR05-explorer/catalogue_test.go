@@ -229,6 +229,14 @@ func TestDecodageV5(t *testing.T) {
 	}
 }
 
+func TestPaysSansCodeEcartes(t *testing.T) {
+	sansCode := nouveauPays("", "Abkhazie", "Abkhazia", "Sukhumi", "Asia", 244236, 8665, false)
+	got := avecCode(append([]Pays{sansCode}, jeu...))
+	if len(got) != len(jeu) {
+		t.Errorf("le pays sans code aurait dû être écarté : %d pays gardés", len(got))
+	}
+}
+
 func TestMonnaiesTroisFormes(t *testing.T) {
 	cas := []string{
 		`[{"code":"EUR","name":"euro","symbol":"€"},{"code":"CHF","name":"franc","symbol":"Fr."}]`,

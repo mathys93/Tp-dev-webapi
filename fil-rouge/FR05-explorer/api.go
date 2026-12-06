@@ -288,12 +288,25 @@ func telechargerPays() ([]Pays, error) {
 		if len(r.Data.Demo) > 0 {
 			return nil, errors.New("clé de démonstration : elle ne renvoie qu'un pays d'exemple")
 		}
-		tous = append(tous, r.Data.Objets...)
+		tous = append(tous, avecCode(r.Data.Objets)...)
 		if !r.Data.Meta.Plus || len(r.Data.Objets) == 0 {
 			break
 		}
 	}
 	return tous, nil
+}
+
+// avecCode ne garde que les pays qui ont un code ISO à 3 lettres.
+// L'API renvoie aussi 4 territoires contestés sans aucun code (Abkhazie, Chypre du Nord,
+// Somaliland, Ossétie du Sud) : sans identifiant, on ne peut pas leur faire de fiche /pays/{code}.
+func avecCode(liste []Pays) []Pays {
+	garde := []Pays{}
+	for _, p := range liste {
+		if codeValide(p.Code()) {
+			garde = append(garde, p)
+		}
+	}
+	return garde
 }
 
 // recupererMeteo demande la météo actuelle à un endroit donné (Open-Meteo, sans clé).
