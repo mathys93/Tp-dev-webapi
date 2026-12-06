@@ -1,0 +1,29 @@
+{{template "haut" .}}
+<section class="intro">
+  <h1>Explorer les pays du monde</h1>
+  <p>Cherchez un pays, filtrez par région ou par population, triez, comparez,
+     et consultez la météo actuelle dans la capitale de chaque pays.</p>
+  <form class="recherche-rapide" method="get" action="/catalogue">
+    <label for="q">Rechercher un pays</label>
+    <input type="search" id="q" name="q" placeholder="Nom, capitale ou code, ex. Japon, Ottawa ou FRA">
+    <button type="submit">Rechercher</button>
+  </form>
+</section>
+
+<section class="chiffres" aria-label="Chiffres clés">
+  <div class="carte chiffre"><strong>{{milliers .Nombre}}</strong><span>pays et territoires</span></div>
+  <div class="carte chiffre"><strong>{{milliers .Population}}</strong><span>habitants</span></div>
+  <div class="carte chiffre"><strong>{{.NbRegions}}</strong><span>régions du monde</span></div>
+</section>
+
+<section class="carte">
+  {{template "graphique" .Graphique}}
+</section>
+
+<section class="raccourcis">
+  <a class="carte lien-carte" href="/catalogue?tri=population">Les plus peuplés</a>
+  <a class="carte lien-carte" href="/catalogue?tri=superficie">Les plus grands</a>
+  <a class="carte lien-carte" href="/catalogue?region=Europe">L'Europe</a>
+  <a class="carte lien-carte" href="/pays/FRA">La France, le campus</a>
+</section>
+{{template "bas" .}}

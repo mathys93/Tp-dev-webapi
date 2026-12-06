@@ -1,0 +1,34 @@
+{{template "haut" .}}
+<h1>Comparer deux pays</h1>
+<form class="carte filtres" method="get" action="/comparer">
+  <div class="champ">
+    <label for="a">Code du 1<sup>er</sup> pays</label>
+    <input id="a" name="a" value="{{.A}}" placeholder="ex. FRA" maxlength="3" required>
+  </div>
+  <div class="champ">
+    <label for="b">Code du 2<sup>e</sup> pays</label>
+    <input id="b" name="b" value="{{.B}}" placeholder="ex. DEU" maxlength="3" required>
+  </div>
+  <div class="actions"><button type="submit">Comparer</button></div>
+  <p class="note">Le code à 3 lettres (ISO 3166-1 alpha-3) est affiché sur la fiche de chaque pays.</p>
+</form>
+
+{{if .PA}}
+<div class="tableau-conteneur">
+<table class="comparaison">
+  <thead><tr><th scope="col"></th>
+    <th scope="col">{{.PA.Drapeau.Emoji}} <a href="/pays/{{.PA.Code}}">{{.PA.Nom}}</a></th>
+    <th scope="col">{{.PB.Drapeau.Emoji}} <a href="/pays/{{.PB.Code}}">{{.PB.Nom}}</a></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Capitale</th><td>{{.PA.Capitale}}</td><td>{{.PB.Capitale}}</td></tr>
+    <tr><th scope="row">Région</th><td>{{region .PA.Region}}</td><td>{{region .PB.Region}}</td></tr>
+    <tr><th scope="row">Population</th><td class="nombre">{{milliers .PA.Population}}</td><td class="nombre">{{milliers .PB.Population}}</td></tr>
+    <tr><th scope="row">Superficie (km²)</th><td class="nombre">{{milliers (arrondi .PA.Superficie.Km2)}}</td><td class="nombre">{{milliers (arrondi .PB.Superficie.Km2)}}</td></tr>
+    <tr><th scope="row">Densité (hab/km²)</th><td class="nombre">{{decimal .PA.Densite 1}}</td><td class="nombre">{{decimal .PB.Densite 1}}</td></tr>
+    <tr><th scope="row">Accès à la mer</th><td>{{if .PA.Enclave}}Non{{else}}Oui{{end}}</td><td>{{if .PB.Enclave}}Non{{else}}Oui{{end}}</td></tr>
+    <tr><th scope="row">Pays voisins</th><td class="nombre">{{len .PA.Frontieres}}</td><td class="nombre">{{len .PB.Frontieres}}</td></tr>
+  </tbody>
+</table>
+</div>
+{{end}}
+{{template "bas" .}}

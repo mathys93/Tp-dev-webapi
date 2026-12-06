@@ -1,0 +1,23 @@
+# Programmes compilés
+*.exe
+fil-rouge/FR05-explorer/explorer
+fil-rouge/FR05-web-api/campuslink
+
+# Données créées en lançant le site
+fil-rouge/FR05-explorer/data/favoris.json
+
+# Secrets (clé d'API)
+.env
+
+# Documents de travail : ils restent hors du dépôt
+docs/
+*.pdf
+
+# Outils d'assistance, éditeur et système
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

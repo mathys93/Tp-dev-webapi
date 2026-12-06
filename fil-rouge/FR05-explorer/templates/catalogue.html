@@ -1,0 +1,111 @@
+{{template "haut" .}}
+<h1>Catalogue des pays</h1>
+
+{{/* Formulaire en GET : les critères vont dans l'adresse, qu'on peut copier et partager.
+     Chaque champ reprend la valeur reçue (.C), pour garder les choix après l'envoi. */}}
+<form class="carte filtres" method="get" action="/catalogue">
+  <div class="champ large">
+    <label for="q">Recherche</label>
+    <input type="search" id="q" name="q" value="{{.C.Q}}" placeholder="Nom, capitale ou code" maxlength="100">
+  </div>
+  <div class="champ">
+    <label for="region">Région</label>
+    <select id="region" name="region">
+      <option value="">Toutes</option>
+      {{range .Regions}}
+      <option value="{{.Code}}" {{if eq $.C.Region .Code}}selected{{end}}>{{.Nom}}</option>
+      {{end}}
+    </select>
+  </div>
+  <div class="champ">
+    <label for="enclave">Accès à la mer</label>
+    <select id="enclave" name="enclave">
+      <option value="">Tous</option>
+      <option value="non" {{if eq .C.Enclave "non"}}selected{{end}}>Avec accès à la mer</option>
+      <option value="oui" {{if eq .C.Enclave "oui"}}selected{{end}}>Sans accès (enclavé)</option>
+    </select>
+  </div>
+  <div class="champ">
+    <label for="popmin">Population min.</label>
+    <input type="number" id="popmin" name="popmin" min="0" step="1" value="{{if ge .C.PopMin 0}}{{.C.PopMin}}{{end}}">
+  </div>
+  <div class="champ">
+    <label for="popmax">Population max.</label>
+    <input type="number" id="popmax" name="popmax" min="0" step="1" value="{{if ge .C.PopMax 0}}{{.C.PopMax}}{{end}}">
+  </div>
+  <div class="champ">
+    <label for="tri">Trier par</label>
+    <select id="tri" name="tri">
+      <option value="nom">Nom (A → Z)</option>
+      <option value="population" {{if eq .C.Tri "population"}}selected{{end}}>Population</option>
+      <option value="superficie" {{if eq .C.Tri "superficie"}}selected{{end}}>Superficie</option>
+      <option value="densite" {{if eq .C.Tri "densite"}}selected{{end}}>Densité</option>
+    </select>
+  </div>
+  <div class="champ">
+    <label for="parpage">Par page</label>
+    <select id="parpage" name="parpage">
+      <option value="10" {{if eq .C.ParPage 10}}selected{{end}}>10</option>
+      <option value="20" {{if eq .C.ParPage 20}}selected{{end}}>20</option>
+      <option value="50" {{if eq .C.ParPage 50}}selected{{end}}>50</option>
+    </select>
+  </div>
+  <div class="actions">
+    <button type="submit">Filtrer</button>
+    <a class="bouton secondaire" href="/catalogue">Réinitialiser</a>
+    <a class="bouton secondaire" href="{{.Export}}">Exporter en CSV</a>
+  </div>
+</form>
+
+<p class="resume" role="status">
+  {{if .Page.Total}}{{milliers .Page.Total}} pays · affichage {{.Page.Debut}} à {{.Page.Fin}} · page {{.Page.Numero}} sur {{.Page.NbPages}}
+  {{else}}Aucun pays ne correspond à ces critères.{{end}}
+</p>
+
+{{if .Page.Elements}}
+<div class="tableau-conteneur">
+<table>
+  <caption class="invisible">Pays correspondant aux critères</caption>
+  <thead>
+    <tr><th scope="col">Pays</th><th scope="col">Capitale</th><th scope="col">Région</th>
+        <th scope="col" class="nombre">Population</th><th scope="col" class="nombre">Superficie (km²)</th>
+        <th scope="col">Favori</th></tr>
+  </thead>
+  <tbody>
+    {{range .Page.Elements}}
+    <tr>
+      <td><span class="drapeau-mini" aria-hidden="true">{{.Drapeau.Emoji}}</span> <a href="/pays/{{.Code}}">{{.Nom}}</a></td>
+      <td>{{with .Capitale}}{{.}}{{else}}—{{end}}</td>
+      <td>{{region .Region}}</td>
+      <td class="nombre">{{milliers .Population}}</td>
+      <td class="nombre">{{milliers (arrondi .Superficie.Km2)}}</td>
+      <td>
+        {{/* Ajouter un favori modifie des données : formulaire POST, pas un simple lien. */}}
+        <form method="post" action="/favoris">
+          <input type="hidden" name="code" value="{{.Code}}">
+          <input type="hidden" name="retour" value="{{$.Retour}}">
+          {{if index $.Favoris .Code}}
+          <button class="etoile active" type="submit" aria-label="Retirer {{.Nom}} des favoris">★</button>
+          {{else}}
+          <button class="etoile" type="submit" aria-label="Ajouter {{.Nom}} aux favoris">☆</button>
+          {{end}}
+        </form>
+      </td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+
+<nav class="pagination" aria-label="Pagination">
+  {{with .Page.Precedent}}<a class="bouton secondaire" href="{{.}}">← Précédent</a>{{end}}
+  <span>Page {{.Page.Numero}} / {{.Page.NbPages}}</span>
+  {{with .Page.Suivant}}<a class="bouton secondaire" href="{{.}}">Suivant →</a>{{end}}
+</nav>
+
+<section class="carte">
+  {{template "graphique" .Graphique}}
+  <p class="note">Le graphique est calculé sur les résultats filtrés : il change avec la recherche.</p>
+</section>
+{{template "bas" .}}

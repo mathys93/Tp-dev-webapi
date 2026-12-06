@@ -1,0 +1,61 @@
+{{template "haut" .}}
+{{with .Pays}}
+<p class="fil"><a href="/catalogue">Catalogue</a> › <a href="/catalogue?region={{.Region}}">{{region .Region}}</a> › {{.Nom}}</p>
+<h1><span aria-hidden="true">{{.Drapeau.Emoji}}</span> {{.Nom}}</h1>
+
+<div class="grille-detail">
+  <section class="carte">
+    <h2>Fiche</h2>
+    {{with .DrapeauURL}}<img class="drapeau" src="{{.}}" alt="Drapeau : {{$.Pays.Nom}}" width="160">{{end}}
+    <dl class="fiche">
+      <dt>Nom officiel</dt><dd>{{.NomOfficiel}}</dd>
+      <dt>Nom anglais</dt><dd>{{.Noms.Commun}}</dd>
+      <dt>Code</dt><dd>{{.Code}} ({{.Codes.Alpha2}})</dd>
+      <dt>Capitale</dt><dd>{{range $i, $c := .Capitales}}{{if $i}}, {{end}}{{$c.Nom}}{{else}}—{{end}}</dd>
+      <dt>Région</dt><dd>{{region .Region}}{{with .SousRegion}} · {{.}}{{end}}</dd>
+      <dt>Population</dt><dd>{{milliers .Population}} habitants</dd>
+      <dt>Superficie</dt><dd>{{milliers (arrondi .Superficie.Km2)}} km²</dd>
+      <dt>Densité</dt><dd>{{decimal .Densite 1}} hab/km²</dd>
+      <dt>Accès à la mer</dt><dd>{{if .Enclave}}Non, pays enclavé{{else}}Oui{{end}}</dd>
+      <dt>Langue(s)</dt><dd>{{range $i, $l := .Langues}}{{if $i}}, {{end}}{{$l.Nom}}{{else}}—{{end}}</dd>
+      <dt>Monnaie(s)</dt><dd>{{range $i, $m := .Monnaies}}{{if $i}}, {{end}}{{$m.Nom}} ({{$m.Code}}{{with $m.Symbole}}, {{.}}{{end}}){{else}}—{{end}}</dd>
+      <dt>Position</dt><dd>{{decimal .Coordonnees.Lat 2}}, {{decimal .Coordonnees.Lng 2}} ·
+        <a href="https://www.openstreetmap.org/?mlat={{.Coordonnees.Lat}}&amp;mlon={{.Coordonnees.Lng}}#map=5/{{.Coordonnees.Lat}}/{{.Coordonnees.Lng}}">voir sur la carte</a></dd>
+    </dl>
+    <form method="post" action="/favoris">
+      <input type="hidden" name="code" value="{{.Code}}">
+      <input type="hidden" name="retour" value="{{$.Retour}}">
+      {{if $.Favori}}<button type="submit">★ Retirer des favoris</button>
+      {{else}}<button type="submit">☆ Ajouter aux favoris</button>{{end}}
+    </form>
+  </section>
+{{end}}
+
+  <div>
+    <section class="carte meteo">
+      <h2>Météo actuelle{{with .Pays.Capitale}} à {{.}}{{end}}</h2>
+      {{if .MeteoOK}}
+        <p class="temperature">{{decimal .Meteo.Current.Temperature 1}} °C</p>
+        <p>Vent : {{decimal .Meteo.Current.Vent 1}} km/h</p>
+        <p class="note">Relevé du {{.Meteo.Current.Time}} (heure GMT) · source Open-Meteo</p>
+      {{else}}
+        <p>La météo est indisponible pour le moment.</p>
+      {{end}}
+    </section>
+
+    <section class="carte">
+      <h2>Pays voisins ({{len .Voisins}})</h2>
+      {{if .Voisins}}
+      <ul class="voisins">
+        {{range .Voisins}}<li><a href="/pays/{{.Code}}">{{.Nom}}</a></li>{{end}}
+      </ul>
+      {{else}}
+      <p>Aucune frontière terrestre (île ou territoire isolé).</p>
+      {{end}}
+    </section>
+  </div>
+</div>
+
+<p><a class="bouton secondaire" href="/comparer?a={{.Pays.Code}}">Comparer avec un autre pays</a>
+   <a class="bouton secondaire" href="/decouverte">Un autre pays au hasard</a></p>
+{{template "bas" .}}

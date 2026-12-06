@@ -1,0 +1,20 @@
+{{template "haut" .}}
+<h1>Mes favoris</h1>
+{{if .Pays}}
+<ul class="liste-favoris">
+  {{range .Pays}}
+  <li class="carte">
+    <a href="/pays/{{.Code}}">{{.Drapeau.Emoji}} {{.Nom}}</a>
+    <span>{{region .Region}} · {{milliers .Population}} hab.</span>
+    <form method="post" action="/favoris">
+      <input type="hidden" name="code" value="{{.Code}}">
+      <input type="hidden" name="retour" value="{{$.Retour}}">
+      <button class="secondaire" type="submit" aria-label="Retirer {{.Nom}} des favoris">Retirer</button>
+    </form>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<p class="carte">Aucun favori pour l'instant. Ajoutez-en depuis le <a href="/catalogue">catalogue</a> avec l'étoile ☆.</p>
+{{end}}
+{{template "bas" .}}

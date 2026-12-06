@@ -1,0 +1,41 @@
+{{/* layout.html : l'en-tête et le pied de page, écrits une seule fois.
+     Chaque page les appelle avec {{template "haut" .}} et {{template "bas" .}}.
+     Le point (.) est la map de données de la page : .Titre, .Secours... */}}
+
+{{define "haut"}}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Titre}} - CampusLink Explorer</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="logo" href="/"><img src="/static/favicon.svg" alt="" width="28" height="28"> CampusLink <span>Explorer</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="/">Accueil</a>
+      <a href="/catalogue">Catalogue</a>
+      <a href="/favoris">Favoris</a>
+      <a href="/comparer">Comparer</a>
+      <a href="/decouverte">Au hasard</a>
+    </nav>
+  </header>
+  {{if .Secours}}
+  <p class="alerte" role="status">Mode secours : l'API REST Countries ne répond pas (ou la clé API_KEY est absente), les données affichées viennent d'une copie locale et peuvent être anciennes.</p>
+  {{end}}
+  <main id="contenu">
+{{end}}
+
+{{define "bas"}}
+  </main>
+  <footer class="pied">
+    Projet FR05 · CampusLink Explorer · données :
+    <a href="https://restcountries.com">REST Countries</a> (pays et drapeaux) et
+    <a href="https://open-meteo.com">Open-Meteo</a> (météo)
+  </footer>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,20 @@
+{{/* graphique.html : dessine un Graphique calculé en Go (graphique.go).
+     On l'appelle avec {{template "graphique" .Graphique}}.
+     aria-label décrit le dessin pour les lecteurs d'écran ; la valeur est aussi
+     écrite en texte au bout de chaque barre : l'information ne repose pas que sur la couleur. */}}
+{{define "graphique"}}
+<figure class="graphique">
+  <figcaption>{{.Titre}}</figcaption>
+  {{if .Barres}}
+  <svg viewBox="0 0 580 {{.Hauteur}}" role="img" aria-label="{{.Titre}}">
+    {{range .Barres}}
+    <text class="libelle" x="0" y="{{.Y}}" dy="19">{{.Libelle}}</text>
+    <rect class="barre" x="170" y="{{.Y}}" width="{{.Longueur}}" height="24" rx="3"></rect>
+    <text class="valeur" x="{{.Longueur}}" dx="176" y="{{.Y}}" dy="19">{{milliers .Valeur}}</text>
+    {{end}}
+  </svg>
+  {{else}}
+  <p>Aucune donnée à afficher.</p>
+  {{end}}
+</figure>
+{{end}}
